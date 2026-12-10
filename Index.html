@@ -1,1 +1,230 @@
-<HTML_PLACEHOLDER>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Trust Bank | Private Wealth</title>
+    <style>
+        :root { --primary: #6366f1; --dark-bg: #0f172a; --card-bg: #ffffff; --text-main: #1e293b; --success: #22c55e; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f1f5f9; color: var(--text-main); }
+        .header { background: var(--dark-bg); color: white; padding: 20px; text-align: center; font-size: 18px; font-weight: 600; border-bottom: 3px solid var(--primary); }
+        .container { max-width: 450px; margin: auto; padding: 20px; }
+        .card { background: var(--card-bg); border-radius: 20px; padding: 20px; margin-top: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+
+        .login-brand { text-align: center; margin-bottom: 20px; }
+        .login-brand img { width: 120px; margin-bottom: 10px; }
+        .security-banner { background: #f0f4ff; border-left: 4px solid var(--primary); padding: 12px; border-radius: 8px; font-size: 11px; color: #1e293b; margin-bottom: 20px; line-height: 1.4; }
+        .security-banner b { display: block; color: var(--primary); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        input, select, button { width: 100%; padding: 14px; margin-top: 12px; border-radius: 12px; border: 1.5px solid #e2e8f0; font-size: 16px; outline: none; transition: 0.3s; box-sizing: border-box; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        button { background: var(--primary); color: white; border: none; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        
+        .balanceCard { background: linear-gradient(135deg, #1e293b, #334155); color: white; border-radius: 24px; padding: 25px; position: relative; }
+        .balance { font-size: 36px; font-weight: 800; }
+        .eye { position: absolute; right: 25px; top: 25px; cursor: pointer; font-size: 20px; user-select: none; }
+
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+        .action-icon { background: white; padding: 10px; border-radius: 15px; text-align: center; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .action-icon img { width: 24px; height: 24px; margin-bottom: 5px; }
+
+        #history { list-style: none; padding: 0; }
+        #history li { padding: 12px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; font-size: 13px; }
+        
+        .receipt-container { background: white; border-radius: 15px; padding: 0; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .receipt-header { background: #f8fafc; padding: 25px; text-align: center; border-bottom: 1px dashed #cbd5e1; }
+        .receipt-body { padding: 25px; font-size: 14px; }
+        .receipt-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f8fafc; }
+        .receipt-row span { color: #64748b; font-weight: 500; }
+        .receipt-row b { color: #0f172a; text-align: right; }
+        .success-badge { background: #dcfce7; color: #166534; padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 15px; border: 1px solid #bbf7d0; }
+        .receipt-footer { padding: 15px; background: #f8fafc; color: #94a3b8; font-size: 10px; text-align: center; line-height: 1.4; border-top: 1px solid #f1f5f9; }
+
+        .helpBtn { margin-top: 30px; background: var(--dark-bg); color: white; border-radius: 15px; padding: 15px; font-weight: 600; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid var(--primary); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; }
+        .notification-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .blink-logo { width: 120px; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="header" id="mainHeader">GLOBAL TRUST BANK</div>
+
+<div class="container">
+    <div id="login" class="card">
+        <div class="login-brand">
+            <img src="File_000000009678724680189a55ffec1a9b.png" alt="Logo">
+            <h3 id="loginTitle" style="margin:0; font-size: 24px; color: #0f172a;">Sign In</h3>
+        </div>
+        <div id="securityBanner" class="security-banner"></div>
+        <select id="language" onchange="setLanguage()"></select>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Access PIN">
+        <button id="loginBtn" onclick="doLogin()">Secure Login</button>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <div class="balanceCard">
+            <div id="profileDisplay" style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                <img src="File_000000009678724680189a55ffec1a9b.png" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;" alt="Bank Logo">
+                <div id="welcomeText" style="font-size: 18px; font-weight: 600;">Welcome</div>
+            </div>
+            <div id="accountType" style="font-size: 12px; opacity: 0.6; margin-bottom: 5px;">Private Wealth Account • 4402-****-9921</div>
+            <div class="balance" id="balance">$590,000.75</div>
+            <div id="eyeIcon" class="eye" onclick="toggleBalance()">👁️</div>
+        </div>
+
+        <div class="grid">
+            <div class="action-icon" onclick="showBox('transferBox')"><img src="https://img.icons8.com/ios-filled/50/4f46e5/forward-arrow.png"><span id="navTransfer">Transfer</span></div>
+            <div class="action-icon" onclick="showBox('depositBox')"><img src="https://img.icons8.com/ios-filled/50/4f46e5/plus.png"><span id="navDeposit">Save</span></div>
+            <div class="action-icon" onclick="showBox('withdrawBox')"><img src="https://img.icons8.com/ios-filled/50/4f46e5/minus.png"><span id="navWithdraw">Cash</span></div>
+            <div class="action-icon" onclick="location.reload()"><img src="https://img.icons8.com/ios-filled/50/4f46e5/shutdown.png"><span id="navExit">Exit</span></div>
+        </div>
+
+        <div id="transferBox" class="card hidden">
+            <h4 id="tTitle">Funds Transfer</h4>
+            <input id="receiver" placeholder="Beneficiary Name">
+            <input id="accountNum" placeholder="Account Number">
+            <select id="transferCountry">
+                <option value="" id="selectPlaceholder" disabled selected>Select Destination Country</option>
+            </select>
+            <input id="bank" placeholder="Bank">
+            <input id="amount" type="text" placeholder="Amount ($)" oninput="formatCurrency(this)">
+            <button onclick="preTransfer()" id="btnInitiate">Transfer Now</button>
+            <div id="transferPreview"></div>
+        </div>
+
+        <div id="receiptBox" class="card hidden" style="padding: 0; background: transparent; box-shadow: none;"></div>
+
+        <div class="card">
+            <h4 id="hTitle">Activity Log</h4>
+            <ul id="history"></ul>
+        </div>
+
+        <button class="helpBtn" onclick="window.open('https://t.me/globaltrustbankcustomercare', '_blank')">
+            <img src="https://img.icons8.com/ios-filled/24/ffffff/info.png"/> <span id="helpText">GTB Help Center</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    let balance = 590000.75;
+    const transferPin = "2468"; 
+    let balanceHidden = false;
+    let loggedInUser = "";
+    let selectedLanguageCode = "";
+
+    const countryTimezones = {
+        en: 'America/New_York',
+        id: 'Asia/Jakarta',
+        ms: 'Asia/Kuala_Lumpur',
+        pt: 'America/Sao_Paulo',
+        th: 'Asia/Bangkok',
+        es: 'Europe/Madrid',
+        de: 'Europe/Berlin',
+        ar: 'Asia/Riyadh',
+        fr: 'Europe/Paris',
+        it: 'Europe/Rome',
+        ja: 'Asia/Tokyo',
+        da: 'Europe/Copenhagen',
+        no: 'Europe/Oslo',
+        fil: 'Asia/Manila',
+        pl: 'Europe/Warsaw',
+        tr: 'Europe/Istanbul',
+        tet: 'Asia/Dili',
+        vi: 'Asia/Ho_Chi_Minh',
+        gb: 'Europe/London'
+    };
+
+    function showLoadingOverlay(message) {
+        const overlay = document.createElement("div");
+        overlay.className = "loading-overlay";
+        overlay.id = "activeOverlay";
+        overlay.innerHTML = `<img src="File_000000009678724680189a55ffec1a9b.png" class="blink-logo"><p style="margin-top:20px; font-weight:600; color:#1e293b;">${message}</p>`;
+        document.body.appendChild(overlay);
+    }
+
+    function removeLoadingOverlay() {
+        const el = document.getElementById("activeOverlay");
+        if (el) el.remove();
+    }
+
+    function showNotification(msg) {
+        const overlay = document.createElement("div");
+        overlay.className = "notification-overlay";
+        overlay.id = "notifyOverlay";
+        overlay.innerHTML = `
+            <div class="card" style="width: 80%; text-align: center;">
+                <img src="File_000000009678724680189a55ffec1a9b.png" style="width:80px; margin-bottom:10px; border-radius:50%; object-fit:cover;">
+                <p style="font-size: 16px; font-weight: 600;">${msg}</p>
+                <button onclick="document.getElementById('notifyOverlay').remove()">OK</button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    }
+
+    const countryPins = {
+        en: "444111", id: "444222", ms: "444333", pt: "444555", th: "444666",
+        es: "444777", de: "444888", ar: "444999", fr: "555111", it: "555222",
+        ja: "555333", da: "555555", pl: "555666", no: "666666",
+        fil: "666777", tr: "555999", tet: "666222", vi: "666111", gb: "777777"
+    };
+
+    const countryDropdownOptions = [
+        { code: "en", flag: "🇺🇸", name: "United States", langCode: "en" },
+        { code: "id", flag: "🇮🇩", name: "Indonesia", langCode: "id" },
+        { code: "ms", flag: "🇲🇾", name: "Malaysia", langCode: "ms" },
+        { code: "pt", flag: "🇧🇷", name: "Brazil", langCode: "pt" },
+        { code: "th", flag: "🇹🇭", name: "Thailand", langCode: "th" },
+        { code: "es", flag: "🇪🇸", name: "Spain", langCode: "es" },
+        { code: "en", flag: "🇦🇺", name: "Australia", langCode: "en" },
+        { code: "es", flag: "🇦🇷", name: "Argentina", langCode: "es" },
+        { code: "de", flag: "🇦🇹", name: "Austria", langCode: "de" },
+        { code: "en", flag: "🇧🇿", name: "Belize", langCode: "en" },
+        { code: "ms", flag: "🇧🇳", name: "Brunei", langCode: "ms" },
+        { code: "en", flag: "🇨🇦", name: "Canada", langCode: "en" },
+        { code: "da", flag: "🇩🇰", name: "Denmark", langCode: "da" },
+        { code: "es", flag: "🇩🇴", name: "Dominican Republic", langCode: "es" },
+        { code: "es", flag: "🇪🇨", name: "Ecuador", langCode: "es" },
+        { code: "fr", flag: "🇫🇷", name: "France", langCode: "fr" },
+        { code: "de", flag: "🇩🇪", name: "Germany", langCode: "de" },
+        { code: "it", flag: "🇮🇹", name: "Italy", langCode: "it" },
+        { code: "ja", flag: "🇯🇵", name: "Japan", langCode: "ja" },
+        { code: "ar", flag: "🇰🇼", name: "Kuwait", langCode: "ar" },
+        { code: "fr", flag: "🇱🇺", name: "Luxembourg", langCode: "fr" },
+        { code: "es", flag: "🇲🇽", name: "Mexico", langCode: "es" },
+        { code: "no", flag: "🇳🇴", name: "Norway", langCode: "no" },
+        { code: "fil", flag: "🇵🇭", name: "Philippines", langCode: "fil" },
+        { code: "pl", flag: "🇵🇱", name: "Poland", langCode: "pl" },
+        { code: "es", flag: "🇵🇦", name: "Panama", langCode: "es" },
+        { code: "pt", flag: "🇵🇹", name: "Portugal", langCode: "pt" },
+        { code: "ar", flag: "🇶🇦", name: "Qatar", langCode: "ar" },
+        { code: "de", flag: "🇨🇭", name: "Switzerland", langCode: "de" },
+        { code: "en", flag: "🇸🇬", name: "Singapore", langCode: "en" },
+        { code: "tr", flag: "🇹🇷", name: "Turkiye", langCode: "tr" },
+        { code: "tet", flag: "🇹🇱", name: "Timor-Leste", langCode: "tet" },
+        { code: "gb", flag: "🇬🇧", name: "United Kingdom", langCode: "gb" },
+        { code: "vi", flag: "🇻🇳", name: "Vietnam", langCode: "vi" }
+    ];
+
+    function formatCurrency(input) {
+        let value = input.value.replace(/[^0-9.]/g, ''); 
+        if (value === "") { input.value = ""; return; }
+        let parts = value.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        input.value = parts.join('.');
+    }
+
+    const langData = {
+        en: { head: "GLOBAL TRUST BANK", login: "Sign In", user: "Username", pass: "Access PIN", auth: "Secure Login", welcome: "Welcome", transfer: "Transfer", save: "Deposit", cash: "Withdraw", exit: "Exit", history: "Activity Log", beneficiary: "Beneficiary Name", accNum: "Account Number", bank: "Bank", amt: "Amount ($)", initiate: "Transfer Now", verifying: "Verifying your credentials...", confirm: "Confirm amount", selectPlaceholder: "Select Destination Country", advisory: "<b>Security Notice</b> Never share your PIN with anyone. Global Trust Bank will never ask for your PIN or account details through any message or call.", receiptTitle: "TRANSFER RECEIPT", receiptSuccess: "TRANSFER SUCCESSFUL", receiptRefNum: "Reference Number:", receiptDate: "Date:", receiptTime: "Time:", receiptFrom: "From:", receiptTo: "To:", successMsg: (user, amt, name) => `Transfer of $${amt} to ${name} successful!`, insufficientBalance: "Insufficient Balance", insufficientMsg: "You do not have enough balance to complete this transfer.", help: "GTB Help Center", destNames: {} },
+        id: { head: "BANK KEPERCAYAAN GLOBAL", login: "Masuk Ke Akun", user: "ID Pengguna", pass: "PIN Akses", auth: "Masuk Aman", welcome: "Selamat Datang", transfer: "Transfer", save: "Setor", cash: "Tarik", exit: "Keluar", history: "Log Aktivitas", beneficiary: "Nama Penerima", accNum: "Nomor Rekening", bank: "Bank", amt: "Jumlah ($)", initiate: "Transfer Sekarang", verifying: "Memverifikasi kredensial Anda...", confirm: "Konfirmasi jumlah", selectPlaceholder: "Pilih Negara Tujuan", advisory: "<b>Pemberitahuan Keamanan</b> Jangan pernah bagikan PIN Anda kepada siapa pun. Global Trust Bank tidak pernah meminta PIN atau detail akun melalui pesan atau panggilan.", receiptTitle: "KWITANSI TRANSFER", receiptSuccess: "TRANSFER BERHASIL", receiptRefNum: "Nomor Referensi:", receiptDate: "Tanggal:", receiptTime: "Waktu:", receiptFrom: "Dari:", receiptTo: "Ke:", successMsg: (user, amt, name) => `Transfer $${amt} kepada ${name} berhasil!`, insufficientBalance: "Saldo Tidak Cukup", insufficientMsg: "Anda tidak memiliki saldo yang cukup untuk menyelesaikan transfer ini.", help: "Pusat Bantuan GTB", destNames: {} },
+        ms: { head: "BANK AMANAH GLOBAL", login: "Log Masuk", user: "Nama Pengguna", pass: "PIN Akses", auth: "Log Masuk Selamat", welcome: "Selamat Datang", transfer: "Pindahan", save: "Simpan", cash: "Tunai", exit: "Keluar", history: "Log Aktiviti", beneficiary: "Nama Penerima", accNum: "Nombor Akaun", bank: "Bank", amt: "Amaun ($)", initiate: "Pindah Sekarang", verifying: "Mengesahkan bukti kelayakan Anda...", confirm: "Sahkan amaun", selectPlaceholder: "Pilih Negara Tujuan", advisory: "<b>Notis Keselamatan</b> Jangan pernah kongsikan PIN anda dengan sesiapa. Global Trust Bank tidak pernah meminta PIN atau butiran akaun melalui mesej atau panggilan.", receiptTitle: "RESIT PEMINDAHAN", receiptSuccess: "PEMINDAHAN BERJAYA", receiptRefNum: "Nombor Rujukan:", receiptDate: "Tarikh:", receiptTime: "Masa:", receiptFrom: "Dari:", receiptTo: "Ke:", successMsg: (user, amt, name) => `Pemindahan $${amt} kepada ${name} berjaya!`, insufficientBalance: "Baki Tidak Mencukupi", insufficientMsg: "Anda tidak mempunyai baki yang mencukupi untuk menyelesaikan pemindahan ini.", help: "Pusat Bantuan GTB", destNames: {} },
+        pt: { head: "BANCO DE CONFIANÇA GLOBAL", login: "Acessar Conta", user: "Usuário", pass: "PIN de Acesso", auth: "Entrada Segura", welcome: "Bem-vindo", transfer: "Transferir", save: "Depositar", cash: "Sacar", exit: "Sair", history: "Histórico de Atividades", beneficiary: "Nome do Beneficiário", accNum: "Número da Conta", bank: "Banco", amt: "Valor ($)", initiate: "Transferir Agora", verifying: "Verificando suas credenciais...", confirm: "Confirme o valor", selectPlaceholder: "Selecione País de Destino", advisory: "<b>Aviso de Segurança</b> Nunca compartilhe seu PIN com ninguém. Global Trust Bank nunca solicita PIN ou detalhes da conta por mensagem ou ligação.", receiptTitle: "COMPROVANTE DE TRANSFERÊNCIA", receiptSuccess: "TRANSFERÊNCIA REALIZADA", receiptRefNum: "Número de Referência:", receiptDate: "Data:", receiptTime: "Hora:", receiptFrom: "De:", receiptTo: "Para:", successMsg: (user, amt, name) => `Transferência de $${amt} para ${name} realizada com sucesso!`, insufficientBalance: "Saldo Insuficiente", insufficientMsg: "Você não possui saldo suficiente para concluir esta transferência.", help: "Centro de Ajuda GTB", destNames: {} },
+        th: { head: "ธนาคารความเชื่อมั่นโลก", login: "เข้าสู่บัญชี", user: "ชื่อผู้ใช้", pass: "PIN การเข้าถึง", auth: "เข้าสู่ระบบอย่างปลอดภัย", welcome: "ยินดีต้อนรับ", transfer: "โอนเงิน", save: "ฝากเงิน", cash: "ถอนเงิน", exit: "ออก", history: "บันทึกกิจกรรม", beneficiary: "ชื่อผู้รับเงิน", accNum: "หมายเลขบัญชี", bank: "ธนาคาร", amt: "จำนวน ($)", initiate: "โอนเงินตอนนี้", verifying: "กำลังยืนยันข้อมูลประจำตัวของคุณ...", confirm: "ยืนยันจำนวนเงิน", selectPlaceholder: "เลือกประเทศปลายทาง", advisory: "<b>การแจ้งเตือนความปลอดภัย</b> อย่าแชร์ PIN ของคุณกับใคร และ Global Trust Bank จะไม่ขอ PIN หรือรายละเอียดบัญชีผ่านข้อความหรือสายโทรศัพท์.", receiptTitle: "ใบเสร็จการโอนเงิน", receiptSuccess: "การโอนเงินสำเร็จ", receiptRefNum: "หมายเลขอ้างอิง:", receiptDate: "วันที่:", receiptTime: "เวลา:", receiptFrom: "จาก:", receiptTo: "ถึง:", successMsg: (user, amt, name) => `การโอนเงิน $${amt} ไปยัง ${name} สำเร็จแล้ว!`, insufficientBalance: "ยอดเงินไม่เพียงพอ", insufficientMsg: "คุณไม่มียอดเงินเพียงพอที่ยืนยันที่จะทำการโอนเงินนี้ให้เสร็จสิ้น.", help: "ศูนย์ช่วยเหลือ GTB", destNames: {} },
+        es: { head: "BANCO GLOBAL DE CONFIANZA", login: "Iniciar Sesión", user: "Usuario", pass: "PIN de Acceso", auth: "Acceso Seguro", welcome: "Bienvenido", transfer: "Transferir", save: "Depositar", cash: "Retirar", exit: "Salir", history: "Historial de Actividades", beneficiary: "Nombre del Beneficiario", accNum: "Número de Cuenta", bank: "Banco", amt: "Cantidad ($)", initiate: "Transferir Ahora", verifying: "Verificando sus credenciales...", confirm: "Confirme la cantidad", selectPlaceholder: "Seleccione País de Destino", advisory: "<b>Aviso de Seguridad</b> Nunca comparta su PIN con nadie. Global Trust Bank nunca solicita su PIN o información de la cuenta por mensaje o llamada.", receiptTitle: "COMPROBANTE DE TRANSFERENCIA", receiptSuccess: "TRANSFERENCIA EXITOSA", receiptRefNum: "Número de Referencia:", receiptDate: "Fecha:", receiptTime: "Hora:", receiptFrom: "De:", receiptTo: "A:", successMsg: (user, amt, name) => `¡Transferencia de $${amt} a ${name} realizada exitosamente!`, ins
