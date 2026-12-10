@@ -348,4 +348,125 @@
         document.getElementById("hTitle").innerText = d.history;
         document.getElementById("receiver").placeholder = d.beneficiary;
         document.getElementById("accountNum").placeholder = d.accNum;
-        document.getElement
+        document.getElementById("bank").placeholder = d.bank;
+        document.getElementById("amount").placeholder = d.amt;
+        document.getElementById("btnInitiate").innerText = d.initiate;
+        document.getElementById("helpText").innerText = d.help;
+    }
+
+    function getFormattedDate(dateObj) {
+        let year = dateObj.getFullYear();
+        let month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        let day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function getFormattedDateTime(dateObj) {
+        let year = dateObj.getFullYear();
+        let month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        let day = String(dateObj.getDate()).padStart(2, '0');
+        let hours = dateObj.getHours();
+        let minutes = String(dateObj.getMinutes()).padStart(2, '0');
+        let ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12; hours = hours ? hours : 12; 
+        return `${month}/${day}/${year} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    function getFormattedDateTimeInTimezone(dateObj, countryCode) {
+        const timezone = countryTimezones[countryCode] || 'UTC';
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: timezone
+        });
+        const parts = formatter.formatToParts(dateObj);
+        const partMap = {};
+        parts.forEach(part => { partMap[part.type] = part.value; });
+        return `${partMap.month}/${partMap.day}/${partMap.year} ${partMap.hour}:${partMap.minute}`;
+    }
+
+    function loadHistory() {
+        const c = selectedLanguageCode;
+        const list = document.getElementById("history");
+        list.innerHTML = "";
+        const d1 = new Date(2026, 12,8);
+        const d2 = new Date(2026, 11,28);
+        const d3 = new Date(2026, 11,15);
+        const regionalHistory = {
+            en: [{n:"St. Jude Research", a:250000, d:getFormattedDate(d1)}, {n:"Red Cross Relief", a:150000, d:getFormattedDate(d2)}, {n:"UNICEF Foundation", a:100000, d:getFormattedDate(d3)}],
+            id: [{n:"RS Pusat Bandung", a:250000, d:getFormattedDate(d1)}, {n:"Masjid Raya Dago", a:150000, d:getFormattedDate(d2)}, {n:"Panti Asuhan Jabar", a:100000, d:getFormattedDate(d3)}],
+            ms: [{n:"Mercy Malaysia", a:250000, d:getFormattedDate(d1)}, {n:"Aman Palestine", a:150000, d:getFormattedDate(d2)}, {n:"Rumah Anak Yatim", a:100000, d:getFormattedDate(d3)}],
+            pt: [{n:"AACD Reabilitação", a:250000, d:getFormattedDate(d1)}, {n:"Saúde Criança", a:150000, d:getFormattedDate(d2)}, {n:"Gerando Falcões", a:100000, d:getFormattedDate(d3)}],
+            th: [{n:"โรงพยาบาลศิริราช", a:250000, d:getFormattedDate(d1)}, {n:"มูลนิธิกระจกเงา", a:150000, d:getFormattedDate(d2)}, {n:"มูลนิธิเด็กไทย", a:100000, d:getFormattedDate(d3)}]
+        };
+        const currentActiveLang = ['id','ms','pt','th'].includes(c) ? c : 'en';
+        (regionalHistory[currentActiveLang] || regionalHistory['en']).forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = `<div><small style="color:#94a3b8">${item.d}</small><br><strong>${item.n}</strong></div><span style="color:#e11d48">-$${item.a.toLocaleString()}</span>`;
+            list.appendChild(li);
+        });
+    }
+
+    function showBox(id) {
+        document.getElementById("transferBox").classList.add("hidden");
+        document.getElementById("receiptBox").classList.add("hidden");
+        document.getElementById(id).classList.remove("hidden");
+    }
+
+    function preTransfer() {
+        const c = selectedLanguageCode;
+        const d = getTranslationDictionary(c);
+        const r = document.getElementById("receiver").value;
+        const country = document.getElementById("transferCountry").value;
+        const a_val = document.getElementById("amount").value;
+        const a_numeric = parseFloat(a_val.replace(/,/g, ''));
+        if(!r || !country || isNaN(a_numeric)) { alert("Check details"); return; }
+        if(a_numeric > balance) { showNotification(d.insufficientBalance + "\n\n" + d.insufficientMsg); return; }
+        document.getElementById("transferPreview").innerHTML = `
+            <div class="card" style="margin-top:10px; background:#f8fafc">
+                <small>${d.confirm}: $${a_numeric.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</small>
+                <input type="password" id="tPin" placeholder="Transfer PIN" style="margin-top:10px;">
+                <button onclick="finishTransfer(${a_numeric}, '${r}', '${country}')" style="margin-top:10px;">${d.initiate}</button>
+            </div>
+        `;
+    }
+
+    function finishTransfer(amt, name, country) {
+        const c = selectedLanguageCode;
+        const d = getTranslationDictionary(c);
+        if(document.getElementById("tPin").value !== transferPin) { alert("Invalid PIN"); return; }
+        showLoadingOverlay("Transfer in progress");
+        setTimeout(() => {
+            removeLoadingOverlay();
+            balance -= amt;
+            document.getElementById("balance").innerText = balanceHidden ? "••••••••" : "$" + balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            const now = new Date(); 
+            const li = document.createElement("li");
+            li.innerHTML = `<div><small style="color:#94a3b8">${getFormattedDate(now)}</small><br><strong>${name}</strong></div><span style="color:#e11d48">-$${amt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+            document.getElementById("history").prepend(li);
+            document.getElementById("transferBox").classList.add("hidden");
+            showNotification(d.successMsg(loggedInUser, amt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}), name));
+            generateRealReceipt(name, amt, now, country);
+        }, 3000); 
+    }
+
+    function generateRealReceipt(name, amt, timestampObj, country) {
+        const c = selectedLanguageCode;
+        const d = getTranslationDictionary(c);
+        const rBox = document.getElementById("receiptBox");
+        const refNum = "GTB-" + Math.floor(Math.random() * 1000000000);
+        const receiptDateTime = getFormattedDateTimeInTimezone(timestampObj, c);
+        const receiptDate = receiptDateTime.split(' ').slice(0, 1).join(' ');
+        const receiptTime = receiptDateTime.split(' ').slice(1).join(' ');
+        rBox.classList.remove("hidden");
+        rBox.innerHTML = `<div class="receipt-container"><div class="receipt-header"><img src="File_000000009678724680189a55ffec1a9b.png" style="width:45px; margin-bottom:8px; border-radius:50%; object-fit:cover;"><div style="font-size:12px; font-weight:700; letter-spacing:1px;">${d.receiptTitle}</div><div class="success-badge" style="margin-top:10px;">${d.receiptSuccess}</div></div><div class="receipt-body"><div class="receipt-row"><span>${d.receiptRefNum}</span><b>${refNum}</b></div><div class="receipt-row"><span>${d.receiptDate}</span><b>${receiptDate}</b></div><div class="receipt-row"><span>${d.receiptTime}</span><b>${receiptTime}</b></div><div class="receipt-row"><span>${d.receiptFrom}</span><b>${loggedInUser || 'Valued Client'}</b></div><div class="receipt-row"><span>${d.receiptTo}</span><b>${name}</b></div><div class="receipt-row"><span>Country</span><b>${country}</b></div><div class="receipt-row"><span>Amount</span><b>$${amt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b></div></div><div class="receipt-footer">Global Trust Bank © 2026 • Customer support is available through Telegram at @globaltrustbankcustomercare</div></div>`;
+    }
+
+    function toggleBalance() {
+        balanceHidden = !balanceHidden;
+        const balanceEl = document.getElementById("balance");
+        const eyeEl = document.getElementById("eyeIcon");
+        balanceEl.innerText = balanceHidden ? "••••••••" : "$" + balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        eyeEl.innerText = balanceHidden ? "🙈" : "👁️";
+    }
+</script>
+</body>
+</html>
