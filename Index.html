@@ -338,9 +338,13 @@
     }
 
     function applyDashboardLang() {
-        const c = selectedLanguageCode;
-        const d = getTranslationDictionary(c);
-        document.getElementById("navTransfer").innerText = d.transfer;
+    const c = selectedLanguageCode;
+    const d = getTranslationDictionary(c);
+
+    document.getElementById("welcomeText").innerText =
+        `${d.welcome} ${loggedInUser} ${getConnector(c)} RGO Charity Account`;
+
+    document.getElementById("navTransfer").innerText = d.transfer;
         document.getElementById("navDeposit").innerText = d.save;
         document.getElementById("navWithdraw").innerText = d.cash;
         document.getElementById("navExit").innerText = d.exit;
